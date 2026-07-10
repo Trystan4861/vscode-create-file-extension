@@ -72,7 +72,7 @@ You can include multiline text directly in `settings.json`, for example:
 
 ```jsonc
 {
-  "createFile.templateText": "<?php layout(); ?>\n\n<?php layout(); ?>\n"
+  "createFile.templateText": "Line 1\nLine 2\nLine 3\n"
 }
 ```
 

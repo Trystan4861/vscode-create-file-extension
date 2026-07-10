@@ -1,5 +1,5 @@
 {
-  "name": "create-file",
+  "name": "create-file-uri",
   "displayName": "Create & Open File URI",
   "description": "Create, open and position files through vscode:// URIs.",
   "icon": "icon.png",
