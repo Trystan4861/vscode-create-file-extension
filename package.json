@@ -1,0 +1,90 @@
+{
+  "name": "create-file",
+  "displayName": "Create & Open File URI",
+  "description": "Create, open and position files through vscode:// URIs.",
+  "icon": "icon.png",
+  "version": "1.0.0",
+  "publisher": "trystan4861",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/trystan4861/vscode-create-file-extension.git"
+  },
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onUri"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "createFile.setTemplateText",
+        "title": "Create & Open File URI: Set Template Text"
+      }
+    ],
+    "configuration": {
+      "title": "Create & Open File URI",
+      "properties": {
+        "createFile.defaultEncoding": {
+          "type": "string",
+          "default": "utf8",
+          "enum": [
+            "utf8",
+            "base64"
+          ],
+          "description": "Default encoding used when the URI does not specify one."
+        },
+        "createFile.defaultReveal": {
+          "type": "string",
+          "default": "center",
+          "enum": [
+            "center",
+            "top",
+            "default"
+          ],
+          "description": "Default reveal mode used when the URI does not specify one."
+        },
+        "createFile.overwriteExisting": {
+          "type": "boolean",
+          "default": false,
+          "description": "Overwrite existing files when content is provided and the URI does not specify overwrite or append."
+        },
+        "createFile.openWorkspace": {
+          "type": "boolean",
+          "default": true,
+          "description": "Open the parent folder as workspace when needed."
+        },
+        "createFile.templateText": {
+          "type": "string",
+          "default": "",
+          "description": "Template text inserted into new files when URI content is not provided. Supports multiline content."
+        }
+      }
+    }
+  },
+  "files": [
+    "dist/**",
+    "package.json",
+    "README.md",
+    "LICENSE",
+    "icon.png"
+  ],
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile",
+    "package": "vsce package",
+    "publish": "vsce publish"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.100.0",
+    "typescript": "^5.8.0"
+  },
+  "dependencies": {}
+}
