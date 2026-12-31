@@ -3,7 +3,7 @@
   "displayName": "Create & Open File URI",
   "description": "Create, open and position files through vscode:// URIs.",
   "icon": "icon.png",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "publisher": "trystan4861",
   "license": "Apache-2.0",
   "repository": {
