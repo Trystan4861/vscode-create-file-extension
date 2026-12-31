@@ -50,6 +50,15 @@ class FileService {
             return false;
         }
     }
+    async isFile(fileUri) {
+        try {
+            const stat = await vscode.workspace.fs.stat(fileUri);
+            return (stat.type & vscode.FileType.File) !== 0;
+        }
+        catch {
+            return false;
+        }
+    }
     async createFile(fileUri) {
         await vscode.workspace.fs.writeFile(fileUri, new Uint8Array());
     }

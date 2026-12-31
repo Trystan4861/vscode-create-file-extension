@@ -62,10 +62,11 @@ class CreateFileUriHandler {
             if (request.action !== "open") {
                 throw new Error(`Unsupported action '${request.action}'.`);
             }
+            await this.resolveTrailingLine(request);
             const fileUri = vscode.Uri.file(path.normalize(request.path));
             const shouldRelay = this.shouldRelayWorkspace(fileUri, request);
             if (shouldRelay) {
-                await this.openWorkspaceInNewWindowAndRelay(fileUri, request);
+                await this.openWorkspaceInNewWindowAndRelay(fileUri, request, uri);
                 return;
             }
             await this.fileService.ensureDirectoryExists(fileUri.fsPath);
@@ -99,12 +100,28 @@ class CreateFileUriHandler {
         const matchingFolder = this.workspaceService.detectWorkspaceFolder(fileUri.fsPath);
         return !matchingFolder && !request.relay && workspaceFolders.length > 0;
     }
-    async openWorkspaceInNewWindowAndRelay(fileUri, request) {
+    async openWorkspaceInNewWindowAndRelay(fileUri, request, uri) {
         const targetWorkspacePath = this.workspaceService.getTargetWorkspacePath(fileUri.fsPath, request.workspace);
         await this.workspaceService.openWorkspace(targetWorkspacePath, true);
-        const relayed = new URL(fileUri.toString());
+        const relayed = new URL(uri.toString());
         relayed.searchParams.set("__relayed", "1");
         await vscode.env.openExternal(vscode.Uri.parse(relayed.toString()));
+    }
+    async resolveTrailingLine(request) {
+        const match = /:(\d+)$/.exec(request.path);
+        if (!match) {
+            return;
+        }
+        const line = Number(match[1]);
+        const candidatePath = request.path.slice(0, -match[0].length);
+        if (!Number.isSafeInteger(line) || line < 1 || !path.isAbsolute(candidatePath)) {
+            return;
+        }
+        const candidateUri = vscode.Uri.file(path.normalize(candidatePath));
+        if (await this.fileService.isFile(candidateUri)) {
+            request.path = candidateUri.fsPath;
+            request.line = line;
+        }
     }
     async resolveContentForNewFile(request, fileExists) {
         if (fileExists) {

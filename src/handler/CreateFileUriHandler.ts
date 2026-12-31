@@ -30,10 +30,12 @@ export class CreateFileUriHandler implements vscode.UriHandler {
         throw new Error(`Unsupported action '${request.action}'.`);
       }
 
+      await this.resolveTrailingLine(request);
+
       const fileUri = vscode.Uri.file(path.normalize(request.path));
       const shouldRelay = this.shouldRelayWorkspace(fileUri, request);
       if (shouldRelay) {
-        await this.openWorkspaceInNewWindowAndRelay(fileUri, request);
+        await this.openWorkspaceInNewWindowAndRelay(fileUri, request, uri);
         return;
       }
 
@@ -71,7 +73,8 @@ export class CreateFileUriHandler implements vscode.UriHandler {
 
   private async openWorkspaceInNewWindowAndRelay(
     fileUri: vscode.Uri,
-    request: CreateFileRequest
+    request: CreateFileRequest,
+    uri: vscode.Uri
   ): Promise<void> {
     const targetWorkspacePath = this.workspaceService.getTargetWorkspacePath(
       fileUri.fsPath,
@@ -80,9 +83,28 @@ export class CreateFileUriHandler implements vscode.UriHandler {
 
     await this.workspaceService.openWorkspace(targetWorkspacePath, true);
 
-    const relayed = new URL(fileUri.toString());
+    const relayed = new URL(uri.toString());
     relayed.searchParams.set("__relayed", "1");
     await vscode.env.openExternal(vscode.Uri.parse(relayed.toString()));
+  }
+
+  private async resolveTrailingLine(request: CreateFileRequest): Promise<void> {
+    const match = /:(\d+)$/.exec(request.path);
+    if (!match) {
+      return;
+    }
+
+    const line = Number(match[1]);
+    const candidatePath = request.path.slice(0, -match[0].length);
+    if (!Number.isSafeInteger(line) || line < 1 || !path.isAbsolute(candidatePath)) {
+      return;
+    }
+
+    const candidateUri = vscode.Uri.file(path.normalize(candidatePath));
+    if (await this.fileService.isFile(candidateUri)) {
+      request.path = candidateUri.fsPath;
+      request.line = line;
+    }
   }
 
   private async resolveContentForNewFile(

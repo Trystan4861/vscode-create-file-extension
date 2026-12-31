@@ -22,6 +22,10 @@ vscode://trystan4861.create-file/open?path=C:/project/file.txt
 - `readonly` (optional): open editor in preview mode.
 - `__relayed` (internal): used by the extension when it reopens the same URI in a new window.
 
+When `path` ends in `:<line>` and the path before the suffix is an existing file,
+the suffix is treated as the 1-based line number instead of part of the filename.
+If that file does not exist, the path is left unchanged.
+
 ## Examples
 
 Create and open a file:

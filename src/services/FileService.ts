@@ -16,6 +16,15 @@ export class FileService {
     }
   }
 
+  public async isFile(fileUri: vscode.Uri): Promise<boolean> {
+    try {
+      const stat = await vscode.workspace.fs.stat(fileUri);
+      return (stat.type & vscode.FileType.File) !== 0;
+    } catch {
+      return false;
+    }
+  }
+
   public async createFile(fileUri: vscode.Uri): Promise<void> {
     await vscode.workspace.fs.writeFile(fileUri, new Uint8Array());
   }
